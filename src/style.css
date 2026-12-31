@@ -211,7 +211,7 @@ figure {
 }
 
 .next .chev {
-  transform: rotate(45deg);
+  transform: rotate(135deg);
 }
 
 @media (min-width: 768px) {
@@ -219,6 +219,7 @@ figure {
     font-size: 20px;
     line-height: 24px;
     overflow: hidden;
+    font-weight: 500;
   }
 
   h1 {
