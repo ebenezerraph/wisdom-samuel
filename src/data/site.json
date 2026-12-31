@@ -1,0 +1,29 @@
+{
+  "name": "Wisdom Samuel",
+  "portrait": "/images/portrait.jpg",
+  "about": "I am Wisdom Samuel Inwang, professionally known as LIL SAM CRE8, a Nigerian visual artist whose practice focuses on realistic ballpoint pen drawing, particularly portraiture.\nMy journey with art began at the age of five when I watched my cousin draw cartoons. What started as childhood curiosity gradually became a significant part of my life. Although there have been moments when I lost my way creatively, I have always found myself returning to drawing.\nWhile I received formal training in sketching, painting and pencil realism, my exploration of ballpoint pen drawing has been largely self-taught. I was drawn to the medium because of the sense of control it offers. Over time, the pen became more than a drawing tool; it became a discipline that taught me patience, restraint and how to manage my impulses and emotions.\nMy artistic practice is centred on realism, with a particular interest in portraiture, beauty and human perception. I am fascinated by how thousands of individual lines can intersect, overlap and gradually form something recognisable and beautiful.\nI believe beauty is not simply captured; it is constructed through patience and thousands of lines. This belief influences how I approach every artwork, paying attention to the smallest details and appreciating how individual marks contribute to a greater whole. I believe every form of expression deserves appreciation, because even lines tell stories.\nIn 2026, I participated in The UNSEEN, a collaborative art series alongside multidisciplinary artist Glory Asiya, contributing the fourth piece in the series.\nFor now, my focus remains on exploring the possibilities of ballpoint pen drawing and capturing beauty through lines. Through my practice, I hope to encourage people to look closer, appreciate the process and discover the beauty that can emerge from countless simple marks.",
+  "works": [
+    {
+      "title": "The Gaze",
+      "description": "The Gaze explores the relationship between human perception, beauty, and the way we see the world. It reflects on how a simple act of looking can reveal something deeper than what the eyes initially perceive.\nTo me, beauty is not always about what is immediately visible. Sometimes, it exists in the details we overlook, the lines we follow, and the meaning we give to what we see.\nThe work is a reminder that seeing is more than looking; it is an experience shaped by perception, attention, and interpretation.\n\nSometimes, what makes something beautiful is not just what we see, but how we choose to see it.",
+      "images": [
+        "/images/the-gaze.jpg",
+        "/images/the-gaze-2.jpg"
+      ]
+    },
+    {
+      "title": "Untitled 2",
+      "description": "Add a description.",
+      "images": [
+        "/images/work-2.jpg"
+      ]
+    },
+    {
+      "title": "Untitled 3",
+      "description": "Add a description.",
+      "images": [
+        "/images/work-3.jpg"
+      ]
+    }
+  ]
+}

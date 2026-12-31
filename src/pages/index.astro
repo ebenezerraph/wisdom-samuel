@@ -1,0 +1,162 @@
+---
+import site from '../data/site.json';
+import '../style.css';
+const works = site.works ?? [];
+---
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{site.name}</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Elms+Sans&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <header>
+    <h1>{site.name}</h1>
+    <button class="icon" aria-label="About me"></button>
+  </header>
+
+  <main>
+    {works.map((w, i) => (
+      <figure data-w={i}>
+        <button class="art" aria-label={`View ${w.title}`}><img src={w.images?.[0]} alt={w.title} /></button>
+        <figcaption><button class="read">{w.title}<span aria-hidden="true"> →</span></button></figcaption>
+      </figure>
+    ))}
+    <p id="caption"></p>
+  </main>
+
+  <div id="scrim"></div>
+  {works.map((w, i) => (
+    <section class="layer sheet work" id={`work-${i}`} data-title={w.title} inert>
+      <p class="text">{w.description}</p>
+    </section>
+  ))}
+  <section class="layer sheet" id="about" data-title="About me" inert>
+    <img class="portrait" src={site.portrait} alt={site.name} />
+    <p class="text">{site.about}</p>
+  </section>
+  <section class="layer" id="viewer" data-title="" inert>
+    <img alt="" />
+    <div class="nav">
+      <button class="prev" aria-label="Previous piece"><i class="chev"></i></button>
+      <span aria-live="polite"></span>
+      <button class="next" aria-label="Next piece"><i class="chev"></i></button>
+    </div>
+  </section>
+  <button class="up" aria-label="Read about this artwork"><i class="chev"></i></button>
+
+  <script type="application/json" id="data" set:html={JSON.stringify(works).replace(/</g, '\\u003c')}></script>
+  <script>
+    const $ = (s) => document.querySelector(s);
+    const works = JSON.parse($('#data').textContent);
+    const main = $('main'), h1 = $('h1'), menu = $('header .icon'), viewer = $('#viewer');
+    const name = h1.textContent;
+    const desktop = matchMedia('(min-width: 768px)');
+    const originals = [...main.querySelectorAll('figure')], n = originals.length;
+    const wrap = (i, m) => ((i % m) + m) % m;
+    const copy = (f, cls) => { const c = f.cloneNode(true); c.classList.add(cls); c.removeAttribute('data-d'); main.append(c); return c; };
+
+    // Desktop needs at least 5 slides so wrapping happens off screen
+    const ring = [...originals];
+    if (n) while (ring.length < 5) originals.forEach((f) => ring.push(copy(f, 'clone')));
+    let active = 0, current = null, piece = 0, timer, wait = 0;
+
+    function place(i) {
+      const m = ring.length;
+      if (!m) return;
+      active = wrap(i, m);
+      ring.forEach((f, k) => {
+        let d = wrap(k - active, m);
+        if (d > m / 2) d -= m;
+        // no animation when wrapping around, or entering/leaving a parked (hidden) slot
+        const jump = f.dataset.d !== undefined && (Math.abs(d - f.dataset.d) > 1 || Math.abs(d) > 2 || Math.abs(f.dataset.d) > 2);
+        if (jump) f.classList.add('still');
+        f.dataset.d = d;
+        f.dataset.pos = Math.abs(d) <= 2 ? d : 'off';
+        if (jump) { f.offsetWidth; f.classList.remove('still'); }
+      });
+      $('#caption').textContent = works[active % n].title;
+    }
+
+    function open(layer) {
+      current = layer;
+      layer.inert = false; main.inert = true;
+      layer.scrollTop = 0;
+      layer.classList.add('open');
+      document.body.classList.add('locked', layer === viewer ? 'viewing' : layer.classList.contains('work') ? 'reading' : 'about');
+      menu.setAttribute('aria-label', 'Close');
+      clearTimeout(timer);
+      // title changes in place once the sheet has arrived
+      if (layer !== viewer) timer = setTimeout(() => (h1.textContent = layer.dataset.title), 600);
+    }
+    function close() {
+      if (!current) return;
+      current.classList.remove('open'); current.inert = true; current = null;
+      main.inert = false;
+      document.body.classList.remove('locked', 'viewing', 'reading', 'about');
+      menu.setAttribute('aria-label', 'About me');
+      clearTimeout(timer);
+      h1.textContent = name;
+    }
+    function show(w, p) {
+      const list = works[w].images ?? [];
+      piece = Math.max(0, Math.min(list.length - 1, p));
+      viewer.dataset.w = w;
+      const img = viewer.querySelector('img');
+      img.src = list[piece] ?? ''; img.alt = `${works[w].title}, piece ${piece + 1}`;
+      viewer.querySelector('span').textContent = `${piece + 1}/${list.length}`;
+      $('.prev').style.visibility = piece > 0 ? '' : 'hidden';
+      $('.next').style.visibility = piece < list.length - 1 ? '' : 'hidden';
+    }
+    const step = (s) => show(+viewer.dataset.w, piece + s);
+
+    menu.addEventListener('click', () => (current ? close() : open($('#about'))));
+    main.addEventListener('click', (e) => {
+      const f = e.target.closest('figure');
+      if (!f) return;
+      const w = +f.dataset.w;
+      if (e.target.closest('.read')) return open($(`#work-${w}`));
+      if (!e.target.closest('.art')) return;
+      if (desktop.matches && f.dataset.d !== '0') return place(active + +f.dataset.d);
+      show(w, 0); open(viewer);
+    });
+    $('.up').addEventListener('click', () => n && !current && open($(`#work-${active % n}`)));
+    $('.prev').addEventListener('click', () => step(-1));
+    $('.next').addEventListener('click', () => step(1));
+
+    addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') return close();
+      const s = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+      if (!s) return;
+      if (current === viewer) step(s);
+      else if (!current) place(active + s);
+    });
+    addEventListener('wheel', (e) => {
+      if (!desktop.matches || current || Date.now() < wait) return;
+      const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (Math.abs(d) < 15) return;
+      wait = Date.now() + 600;
+      place(active + Math.sign(d));
+    }, { passive: true });
+    let x = null;
+    addEventListener('touchstart', (e) => (x = e.touches[0].clientX), { passive: true });
+    addEventListener('touchend', (e) => {
+      const d = e.changedTouches[0].clientX - x;
+      if (Math.abs(d) < 50) return;
+      if (current === viewer) step(-Math.sign(d));
+      else if (desktop.matches && !current) place(active - Math.sign(d));
+    });
+
+    // Mobile: keep adding another round as you near the bottom
+    function fill() {
+      if (desktop.matches || current || !n) return;
+      if (scrollY + innerHeight * 2 > document.body.scrollHeight) originals.forEach((f) => copy(f, 'more'));
+    }
+    addEventListener('scroll', fill, { passive: true });
+    fill();
+    place(0);
+  </script>
+</body>
+</html>
