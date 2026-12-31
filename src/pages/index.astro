@@ -14,17 +14,17 @@ const works = site.works ?? [];
 <body>
   <header>
     <h1>{site.name}</h1>
-    <button class="icon" aria-label="About me"></button>
+    <button class="icon" aria-label="About me"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M9.16671 9.16667H1.66671V10.8333H9.16671V18.3333H10.8334V10.8333H18.3334L18.3334 9.16667H10.8334V1.66667H9.16671V9.16667Z" /></svg></button>
   </header>
 
   <main>
     {works.map((w, i) => (
       <figure data-w={i}>
         <button class="art" aria-label={`View ${w.title}`}><img src={w.images?.[0]} alt={w.title} /></button>
-        <figcaption><button class="read">{w.title}<span aria-hidden="true"> →</span></button></figcaption>
+        <figcaption><button class="read">{w.title}</button></figcaption>
       </figure>
     ))}
-    <p id="caption"></p>
+    <button id="caption"><span></span><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M18.6785 10L11.6666 17.0118L10.4881 15.8333L15.4881 10.8333H1.66663V9.16667H15.4881L10.4881 4.16667L11.6666 2.98816L18.6785 10Z" /></svg></button>
   </main>
 
   <div id="scrim"></div>
@@ -40,12 +40,12 @@ const works = site.works ?? [];
   <section class="layer" id="viewer" data-title="" inert>
     <img alt="" />
     <div class="nav">
-      <button class="prev" aria-label="Previous piece"><i class="chev"></i></button>
+      <button class="prev" aria-label="Previous piece"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M7.50004 2.98816L6.32153 4.16667L12.1549 10L6.32153 15.8333L7.50004 17.0118L14.5119 10L7.50004 2.98816Z" /></svg></button>
       <span aria-live="polite"></span>
-      <button class="next" aria-label="Next piece"><i class="chev"></i></button>
+      <button class="next" aria-label="Next piece"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M7.50004 2.98816L6.32153 4.16667L12.1549 10L6.32153 15.8333L7.50004 17.0118L14.5119 10L7.50004 2.98816Z" /></svg></button>
     </div>
   </section>
-  <button class="up" aria-label="Read about this artwork"><i class="chev"></i></button>
+  <button class="up" aria-label="Read about this artwork"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M7.50004 2.98816L6.32153 4.16667L12.1549 10L6.32153 15.8333L7.50004 17.0118L14.5119 10L7.50004 2.98816Z" /></svg></button>
 
   <script type="application/json" id="data" set:html={JSON.stringify(works).replace(/</g, '\\u003c')}></script>
   <script>
@@ -58,10 +58,10 @@ const works = site.works ?? [];
     const wrap = (i, m) => ((i % m) + m) % m;
     const copy = (f, cls) => { const c = f.cloneNode(true); c.classList.add(cls); c.removeAttribute('data-d'); main.append(c); return c; };
 
-    // Desktop needs at least 5 slides so wrapping happens off screen
+    // The carousel needs at least 5 slides so wrapping happens off screen
     const ring = [...originals];
     if (n) while (ring.length < 5) originals.forEach((f) => ring.push(copy(f, 'clone')));
-    let active = 0, current = null, piece = 0, timer, wait = 0;
+    let active = 0, current = null, piece = 0, wait = 0;
 
     function place(i) {
       const m = ring.length;
@@ -77,7 +77,7 @@ const works = site.works ?? [];
         f.dataset.pos = Math.abs(d) <= 2 ? d : 'off';
         if (jump) { f.offsetWidth; f.classList.remove('still'); }
       });
-      $('#caption').textContent = works[active % n].title;
+      $('#caption span').textContent = works[active % n].title;
     }
 
     function open(layer) {
@@ -87,9 +87,7 @@ const works = site.works ?? [];
       layer.classList.add('open');
       document.body.classList.add('locked', layer === viewer ? 'viewing' : layer.classList.contains('work') ? 'reading' : 'about');
       menu.setAttribute('aria-label', 'Close');
-      clearTimeout(timer);
-      // title changes in place once the sheet has arrived
-      if (layer !== viewer) timer = setTimeout(() => (h1.textContent = layer.dataset.title), 600);
+      if (layer !== viewer) h1.textContent = layer.dataset.title;
     }
     function close() {
       if (!current) return;
@@ -97,7 +95,6 @@ const works = site.works ?? [];
       main.inert = false;
       document.body.classList.remove('locked', 'viewing', 'reading', 'about');
       menu.setAttribute('aria-label', 'About me');
-      clearTimeout(timer);
       h1.textContent = name;
     }
     function show(w, p) {
@@ -114,13 +111,11 @@ const works = site.works ?? [];
 
     menu.addEventListener('click', () => (current ? close() : open($('#about'))));
     main.addEventListener('click', (e) => {
+      if (e.target.closest('#caption')) return open($(`#work-${active % n}`));
       const f = e.target.closest('figure');
-      if (!f) return;
-      const w = +f.dataset.w;
-      if (e.target.closest('.read')) return open($(`#work-${w}`));
-      if (!e.target.closest('.art')) return;
-      if (desktop.matches && f.dataset.d !== '0') return place(active + +f.dataset.d);
-      show(w, 0); open(viewer);
+      if (!f || !e.target.closest('.art')) return;
+      if (f.dataset.d !== '0') return place(active + +f.dataset.d);
+      show(+f.dataset.w, 0); open(viewer);
     });
     $('.up').addEventListener('click', () => n && !current && open($(`#work-${active % n}`)));
     $('.prev').addEventListener('click', () => step(-1));
@@ -128,35 +123,31 @@ const works = site.works ?? [];
 
     addEventListener('keydown', (e) => {
       if (e.key === 'Escape') return close();
-      const s = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+      const s = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
       if (!s) return;
       if (current === viewer) step(s);
       else if (!current) place(active + s);
     });
     addEventListener('wheel', (e) => {
-      if (!desktop.matches || current || Date.now() < wait) return;
+      if (current || Date.now() < wait) return;
       const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
       if (Math.abs(d) < 15) return;
       wait = Date.now() + 600;
       place(active + Math.sign(d));
     }, { passive: true });
-    let x = null;
-    addEventListener('touchstart', (e) => (x = e.touches[0].clientX), { passive: true });
+    let x = 0, y = 0;
+    addEventListener('touchstart', (e) => ({ clientX: x, clientY: y } = e.touches[0]), { passive: true });
     addEventListener('touchend', (e) => {
-      const d = e.changedTouches[0].clientX - x;
-      if (Math.abs(d) < 50) return;
-      if (current === viewer) step(-Math.sign(d));
-      else if (desktop.matches && !current) place(active - Math.sign(d));
+      const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y;
+      if (current === viewer) return void (Math.abs(dx) > 50 && step(-Math.sign(dx)));
+      // swipe up or down on phones, sideways on wider screens
+      const d = desktop.matches ? dx : dy;
+      if (!current && Math.abs(d) > 40) place(active - Math.sign(d));
     });
 
-    // Mobile: keep adding another round as you near the bottom
-    function fill() {
-      if (desktop.matches || current || !n) return;
-      if (scrollY + innerHeight * 2 > document.body.scrollHeight) originals.forEach((f) => copy(f, 'more'));
-    }
-    addEventListener('scroll', fill, { passive: true });
-    fill();
+    // position everything before showing it, so nothing animates on load
     place(0);
+    requestAnimationFrame(() => requestAnimationFrame(() => main.classList.add('ready')));
   </script>
 </body>
 </html>
