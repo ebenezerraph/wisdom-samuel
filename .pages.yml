@@ -2,8 +2,8 @@ media:
   input: public/images
   output: /images
 content:
-  - name: site
-    label: Website
+  - name: about
+    label: About me
     type: file
     path: src/data/site.json
     format: json
@@ -11,6 +11,12 @@ content:
       - { name: name, label: Artist name, type: string }
       - { name: portrait, label: Photo of you, type: image }
       - { name: about, label: About me, type: text }
+  - name: artworks
+    label: Artworks
+    type: file
+    path: src/data/artworks.json
+    format: json
+    fields:
       - name: works
         label: Artworks
         type: object

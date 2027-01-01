@@ -1,0 +1,26 @@
+{
+  "works": [
+    {
+      "title": "The Gaze",
+      "images": [
+        "/images/the-gaze.jpg",
+        "/images/the-gaze-2.jpg"
+      ],
+      "description": "The Gaze explores the relationship between human perception, beauty, and the way we see the world. It reflects on how a simple act of looking can reveal something deeper than what the eyes initially perceive.\nTo me, beauty is not always about what is immediately visible. Sometimes, it exists in the details we overlook, the lines we follow, and the meaning we give to what we see.\nThe work is a reminder that seeing is more than looking; it is an experience shaped by perception, attention, and interpretation.\n\nSometimes, what makes something beautiful is not just what we see, but how we choose to see it."
+    },
+    {
+      "title": "Test of Time",
+      "images": [
+        "/images/work-2.jpg"
+      ],
+      "description": "Add a description."
+    },
+    {
+      "title": "Placeholder Art",
+      "images": [
+        "/images/work-3.jpg"
+      ],
+      "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Mauris ultricies pharetra mi ac tincidunt. Phasellus luctus orci dui, venenatis tincidunt orci porttitor non. Aliquam varius lacus dui, et tempor neque accumsan nec. Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Nunc et erat pellentesque, ornare nunc nec, cursus enim. Mauris porttitor sem id velit maximus ultrices. Vestibulum sed risus in dolor pulvinar porttitor at facilisis dolor."
+    }
+  ]
+}
