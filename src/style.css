@@ -323,12 +323,13 @@ figcaption,
     font-size: 20px;
     line-height: 24px;
     overflow: hidden;
-    font-weight: 500;
+    font-weight: 400;
   }
 
   h1 {
-    font-size: 32px;
-    line-height: 32px;
+    font-size: 28px;
+    line-height: 28px;
+    font-weight: 300;
   }
 
   header {
