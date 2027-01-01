@@ -78,7 +78,7 @@ button {
 main {
   --s: min(90vw, 100svh);
   --c: 48svh;
-  --small: 0.55;
+  --small: 0.50;
   height: 100svh;
   position: relative;
   overflow: hidden;
