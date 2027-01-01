@@ -72,9 +72,9 @@ button {
 
 /* Carousel: each image is fitted inside a square box of side --s */
 main {
-  --s: min(90vw, 100svh);
+  --s: min(80vw, 100svh);
   --c: 48svh;
-  --small: 0.50;
+  --small: 0.45;
   --drag-x: 0px;
   height: 100svh;
   position: relative;
