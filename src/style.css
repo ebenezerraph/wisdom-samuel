@@ -178,6 +178,14 @@ figcaption,
   align-items: center;
   gap: 2px;
   white-space: nowrap;
+  opacity: 1;
+  transition: opacity 0.6s ease;
+}
+
+main.moving #caption {
+  opacity: 0;
+  transition: none;
+  pointer-events: none;
 }
 
 #scrim {
@@ -382,6 +390,10 @@ figcaption,
 
   #caption {
     pointer-events: none;
+  }
+
+  main.moving #caption {
+    opacity: 1;
   }
 
   #caption svg {

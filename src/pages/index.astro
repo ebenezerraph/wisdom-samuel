@@ -63,7 +63,19 @@ const works = artworks.works ?? [];
     // The carousel needs at least 5 slides so wrapping happens off screen
     const ring = [...originals];
     if (n) while (ring.length < 5) originals.forEach((f) => ring.push(copy(f, 'clone')));
-    let active = 0, current = null, piece = 0, wait = 0;
+    let active = 0, current = null, piece = 0, wait = 0, moveTimer = null;
+
+    function showCaption() {
+      clearTimeout(moveTimer);
+      moveTimer = null;
+      main.classList.remove('moving');
+    }
+
+    function hideCaption() {
+      clearTimeout(moveTimer);
+      main.classList.add('moving');
+      moveTimer = setTimeout(showCaption, 300);
+    }
 
     // Viewer open/close and piece-slide animation state
     const VIEWER_MS = 450;
@@ -139,17 +151,23 @@ const works = artworks.works ?? [];
       if (viewer.classList.contains('closing')) finishViewerClose();
       const m = ring.length;
       if (!m) return;
-      active = wrap(i, m);
+      const next = wrap(i, m);
+      const changed = main.classList.contains('ready') && next !== active;
+      active = next;
+      let activeJumped = false;
       ring.forEach((f, k) => {
         let d = wrap(k - active, m);
         if (d > m / 2) d -= m;
         // no animation when wrapping around, or entering/leaving a parked (hidden) slot
         const jump = f.dataset.d !== undefined && (Math.abs(d - f.dataset.d) > 1 || Math.abs(d) > 2 || Math.abs(f.dataset.d) > 2);
+        if (k === active && jump) activeJumped = true;
         if (jump) f.classList.add('still');
         f.dataset.d = d;
         f.dataset.pos = Math.abs(d) <= 2 ? d : 'off';
         if (jump) { f.offsetWidth; f.classList.remove('still'); }
       });
+      if (changed && !reducedMotion.matches && !activeJumped) hideCaption();
+      else showCaption();
       $('#caption span').textContent = works[active % n].title;
     }
 
