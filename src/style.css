@@ -47,10 +47,6 @@ header .icon {
   pointer-events: auto;
 }
 
-.viewing h1 {
-  visibility: hidden;
-}
-
 svg {
   display: block;
   flex: none;
@@ -79,6 +75,7 @@ main {
   --s: min(90vw, 100svh);
   --c: 48svh;
   --small: 0.50;
+  --drag-x: 0px;
   height: 100svh;
   position: relative;
   overflow: hidden;
@@ -90,6 +87,7 @@ main:not(.ready) {
 }
 
 main:not(.ready) *,
+main.dragging figure,
 figure.still,
 figure.still .art {
   transition: none !important;
@@ -100,10 +98,11 @@ figure {
   position: absolute;
   left: 50%;
   top: var(--c);
-  translate: -50% -50%;
+  translate: calc(-50% + var(--drag-x)) -50%;
   transition:
     top 0.6s ease,
-    left 0.6s ease;
+    left 0.6s ease,
+    translate 0.6s ease;
 }
 
 .art {
@@ -117,6 +116,8 @@ figure {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  -webkit-user-drag: none;
+  user-select: none;
 }
 
 figure[data-pos="-2"] {
@@ -124,7 +125,7 @@ figure[data-pos="-2"] {
 }
 
 figure[data-pos="-1"] {
-  top: 0;
+  top: 0%;
 }
 
 figure[data-pos="1"] {
@@ -135,11 +136,25 @@ figure[data-pos="2"] {
   top: 150%;
 }
 
+/* Slide top and bottom neighbors off-screen while viewing an artwork */
+.viewing figure[data-pos="-1"] {
+  top: calc(0% - var(--s) * var(--small) / 2 - 24px);
+}
+
+.viewing figure[data-pos="1"] {
+  top: calc(100% + var(--s) * var(--small) / 2 + 24px);
+}
+
 figure:not([data-pos="0"]) .art {
   transform: scale(var(--small));
 }
 
 figure[data-pos="off"] {
+  visibility: hidden;
+}
+
+.viewing figure[data-pos="0"] .art,
+body.viewer-closing figure[data-pos="0"] .art {
   visibility: hidden;
 }
 
@@ -161,7 +176,7 @@ figcaption,
   translate: -50%;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 2px;
   white-space: nowrap;
 }
 
@@ -175,7 +190,8 @@ figcaption,
   transition: opacity 0.6s;
 }
 
-.reading #scrim {
+.reading #scrim,
+.about #scrim {
   opacity: 1;
 }
 
@@ -207,8 +223,14 @@ figcaption,
   transform: translateY(100%);
 }
 
-.work {
+.work,
+#about:not(.open) {
   transform: translateX(-100%);
+}
+
+/* About slides over the bottom chevron, just like viewer sits above it */
+#about {
+  z-index: 3;
 }
 
 .text {
@@ -226,44 +248,58 @@ figcaption,
 }
 
 .portrait {
-  width: 280px;
-  max-width: 80%;
+  width: calc(100% - 32px);
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
   margin: 96px auto 0;
   flex: none;
 }
 
-/* About and the artwork viewer appear instantly */
-#about,
-#about.open,
-#viewer,
-#viewer.open {
-  transition: none;
-}
-
-#about {
-  transform: none;
-  opacity: 0;
-}
-
-#about.open {
-  opacity: 1;
-}
-
+/* Viewer overlay keeps the main gallery and chevron visible behind it */
 #viewer {
+  z-index: 3;
   display: grid;
   place-items: center;
-  background: #bfbfbf;
-  opacity: 0;
+  overflow: hidden;
+  visibility: hidden;
+  background: rgb(0 0 0 / 0);
+  opacity: 1;
+  pointer-events: none;
+  transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 #viewer.open {
-  opacity: 1;
+  visibility: visible;
+  background: rgb(0 0 0 / 0.25);
+  pointer-events: auto;
+}
+
+#viewer.closing {
+  visibility: visible;
+  background: rgb(0 0 0 / 0);
+  pointer-events: none;
 }
 
 #viewer img {
+  grid-area: 1 / 1;
   width: calc(100% - 32px);
   height: 75dvh;
   object-fit: contain;
+  transform-origin: center center;
+}
+
+#viewer img.viewer-out {
+  pointer-events: none;
+}
+
+#viewer .nav {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+#viewer.open .nav {
+  opacity: 1;
+  transition: opacity 0.3s ease 0.1s;
 }
 
 .nav {
@@ -301,8 +337,12 @@ figcaption,
 
   main {
     --s: min(480px, 62svh, 60vw);
-    --c: calc(12.5svh + var(--s) / 2);
+    --c: 50svh;
     --small: 0.58;
+  }
+
+  figure:not([data-pos="0"]) .art {
+    cursor: grab;
   }
 
   figure[data-pos="-2"],
@@ -317,7 +357,7 @@ figcaption,
   }
 
   figure[data-pos="-1"] {
-    left: 0;
+    left: 0%;
   }
 
   figure[data-pos="1"] {
@@ -328,6 +368,17 @@ figcaption,
     left: 150%;
   }
 
+  /* Desktop: slide left and right neighbors off-screen while viewing an artwork */
+  .viewing figure[data-pos="-1"] {
+    top: var(--c);
+    left: calc(0% - var(--s) * var(--small) / 2 - 24px);
+  }
+
+  .viewing figure[data-pos="1"] {
+    top: var(--c);
+    left: calc(100% + var(--s) * var(--small) / 2 + 24px);
+  }
+
   #caption {
     pointer-events: none;
   }
@@ -336,28 +387,41 @@ figcaption,
     display: none;
   }
 
+  .portrait {
+    width: 280px;
+    max-width: 80%;
+  }
+
   .up {
     display: block;
     position: fixed;
-    z-index: 3;
-    bottom: 56px;
+    z-index: 2;
+    bottom: 32px;
+    margin-bottom: -12px;
     left: 50%;
     translate: -50%;
     padding: 12px;
+    cursor: grab;
+    user-select: none;
     transition: transform 0.6s ease;
   }
 
-  .reading .up {
+  body.dragging,
+  body.dragging *,
+  body.dragging-carousel,
+  body.dragging-carousel * {
+    cursor: grabbing !important;
+    user-select: none !important;
+  }
+
+  .reading .up,
+  .about .up {
     transform: translateY(-100dvh);
     pointer-events: none;
   }
 
-  .about .up,
-  .viewing .up {
-    visibility: hidden;
-  }
-
-  .work {
+  .work,
+  #about:not(.open) {
     transform: translateY(100%);
   }
 
@@ -370,6 +434,7 @@ figcaption,
   .next {
     position: fixed;
     top: 50%;
+    translate: 0 -50%;
   }
 
   .prev {
