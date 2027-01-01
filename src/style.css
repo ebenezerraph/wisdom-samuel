@@ -76,7 +76,7 @@ button {
 
 /* Carousel: each image is fitted inside a square box of side --s */
 main {
-  --s: min(80vw, 65svh);
+  --s: min(80vw, 70svh);
   --c: 48svh;
   --small: 0.55;
   height: 100svh;
