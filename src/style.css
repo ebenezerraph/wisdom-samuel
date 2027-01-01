@@ -176,7 +176,7 @@ figcaption,
   translate: -50%;
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 8px;
   white-space: nowrap;
   opacity: 1;
   transition: opacity 0.6s ease;
