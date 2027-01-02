@@ -326,7 +326,8 @@ main.moving #caption {
   transform: scaleX(-1);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 768px),
+(orientation: landscape) and (max-height: 500px) {
   body {
     font-size: 20px;
     line-height: 24px;
@@ -463,5 +464,30 @@ main.moving #caption {
   * {
     transition-duration: 0s !important;
     transition-delay: 0s !important;
+  }
+}
+
+/* Phones held sideways: desktop layout, tightened for the short height */
+@media (orientation: landscape) and (max-height: 500px) {
+  body {
+    font-size: 16px;
+    line-height: 18px;
+  }
+
+  h1 {
+    font-size: 24px;
+    line-height: 24px;
+  }
+
+  header {
+    padding: 16px;
+  }
+
+  main {
+    --s: min(55svh, 60vw);
+  }
+
+  .up {
+    bottom: 16px;
   }
 }

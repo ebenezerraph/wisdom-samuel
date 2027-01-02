@@ -54,7 +54,7 @@ const works = artworks.works ?? [];
     const main = $('main'), h1 = $('h1'), menu = $('header .icon'), viewer = $('#viewer'), scrim = $('#scrim'), upBtn = $('.up');
     const viewerImg = viewer.querySelector('img');
     const name = h1.textContent;
-    const desktop = matchMedia('(min-width: 768px)');
+    const desktop = matchMedia('(min-width: 768px), (orientation: landscape) and (max-height: 500px)');
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     const originals = [...main.querySelectorAll('figure')], n = originals.length;
     const wrap = (i, m) => ((i % m) + m) % m;
