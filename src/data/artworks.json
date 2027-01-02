@@ -22,6 +22,13 @@
         "/images/work-3.jpg"
       ],
       "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Mauris ultricies pharetra mi ac tincidunt. Phasellus luctus orci dui, venenatis tincidunt orci porttitor non. Aliquam varius lacus dui, et tempor neque accumsan nec. Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Nunc et erat pellentesque, ornare nunc nec, cursus enim. Mauris porttitor sem id velit maximus ultrices. Vestibulum sed risus in dolor pulvinar porttitor at facilisis dolor."
+    },
+    {
+      "title": "Placeholder Two",
+      "images": [
+        "/images/images343.jpg"
+      ],
+      "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Mauris ultricies pharetra mi ac tincidunt. Phasellus luctus orci dui, venenatis tincidunt orci porttitor non. Aliquam varius lacus dui, et tempor neque accumsan nec. Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Nunc et erat pellentesque, ornare nunc nec, cursus enim. Mauris porttitor sem id velit maximus ultrices. Vestibulum sed risus in dolor pulvinar porttitor at facilisis dolor."
     }
   ]
 }
