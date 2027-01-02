@@ -503,3 +503,24 @@ main.moving #caption {
   position: relative;
   top: 1px;
 }
+
+/* Viewer chevrons fade when reaching the first or last piece */
+#viewer {
+  touch-action: none;
+}
+
+.prev,
+.next {
+  transition: opacity 0.3s ease, visibility 0.3s;
+}
+
+.prev.off,
+.next.off {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Keep the gallery caption from showing between pieces while dragging */
+.viewing #caption {
+  visibility: hidden;
+}

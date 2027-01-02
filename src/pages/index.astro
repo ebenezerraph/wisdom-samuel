@@ -323,11 +323,11 @@ const works = artworks.works ?? [];
       if (current === viewer) h1.textContent = viewer.dataset.title;
       viewerImg.src = list[piece] ?? '';
       viewerImg.alt = `${title}, piece ${piece + 1}`;
-      $('.prev').style.visibility = piece > 0 ? '' : 'hidden';
-      $('.next').style.visibility = piece < list.length - 1 ? '' : 'hidden';
+      $('.prev').classList.toggle('off', piece === 0);
+      $('.next').classList.toggle('off', piece >= list.length - 1);
     }
 
-    function step(s) {
+    function step(s, from = null) {
       if (current !== viewer) return;
       const w = +viewer.dataset.w;
       const list = works[w].images ?? [];
@@ -342,7 +342,7 @@ const works = artworks.works ?? [];
       }
 
       const dir = Math.sign(nextPiece - piece);
-      const outStartT = slideInAnim ? getComputedStyle(viewerImg).transform : 'translateX(0px)';
+      const outStartT = from !== null ? `translateX(${from}px)` : slideInAnim ? getComputedStyle(viewerImg).transform : 'translateX(0px)';
       const useCurrent = viewerImg.style.visibility !== 'hidden';
       if (viewerAnim) { viewerAnim.cancel(); viewerAnim = null; }
 
@@ -371,7 +371,7 @@ const works = artworks.works ?? [];
         viewerImg.style.visibility = 'visible';
         const outW = outImg ? getViewerBaseRect(outImg).width : 0;
         const inW = getViewerBaseRect(viewerImg).width;
-        const dist = Math.round(innerWidth * 0.5 + Math.max(outW, inW) * 0.5 + 32);
+        const dist = from !== null ? innerWidth : Math.round(innerWidth * 0.5 + Math.max(outW, inW) * 0.5 + 32);
 
         if (outImg) {
           const frozenOutT = getComputedStyle(outImg).transform;
@@ -384,7 +384,7 @@ const works = artworks.works ?? [];
         }
 
         const inAnim = viewerImg.animate(
-          [{ transform: `translateX(${dir * dist}px)` }, { transform: 'translateX(0px)' }],
+          [{ transform: `translateX(${(from ?? 0) + dir * dist}px)` }, { transform: 'translateX(0px)' }],
           { duration: SLIDE_MS, easing: SLIDE_EASE, fill: 'both' }
         );
         slideInAnim = inAnim;
@@ -547,6 +547,68 @@ const works = artworks.works ?? [];
     }, { passive: true });
 
     // Mobile: horizontal swipe snaps the description open or closed immediately
+    // Viewer on touch screens: the piece follows the finger and can be held part way
+    let drag = null;
+    viewer.addEventListener('touchstart', (e) => {
+      if (current !== viewer || e.touches.length !== 1 || e.target.closest('button')) return;
+      clearSlide();
+      if (viewerAnim) { viewerAnim.cancel(); viewerAnim = null; }
+      const { clientX, clientY } = e.touches[0];
+      drag = { x: clientX, y: clientY, dx: 0, dir: 0, peek: null, moved: false, lastX: clientX, lastT: e.timeStamp, speed: 0 };
+    }, { passive: true });
+    viewer.addEventListener('touchmove', (e) => {
+      if (!drag || e.touches.length !== 1) return;
+      const { clientX, clientY } = e.touches[0];
+      let dx = clientX - drag.x;
+      if (!drag.moved && (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(clientY - drag.y))) return;
+      e.preventDefault();
+      drag.moved = true;
+      drag.speed = (clientX - drag.lastX) / Math.max(1, e.timeStamp - drag.lastT);
+      drag.lastX = clientX; drag.lastT = e.timeStamp;
+
+      const list = works[+viewer.dataset.w].images ?? [];
+      const dir = dx < 0 ? 1 : -1;
+      const src = list[piece + dir];
+      if (dir !== drag.dir) {
+        drag.peek?.remove();
+        drag.peek = null;
+        drag.dir = dir;
+        if (src) {
+          drag.peek = viewerImg.cloneNode(false);
+          drag.peek.className = 'viewer-out';
+          drag.peek.setAttribute('aria-hidden', 'true');
+          drag.peek.src = src;
+          viewer.insertBefore(drag.peek, viewerImg);
+        }
+      }
+      if (!src) dx *= 0.3; // first or last piece: give a little, then resist
+      drag.dx = dx;
+      viewerImg.style.transform = `translateX(${dx}px)`;
+      if (drag.peek) drag.peek.style.transform = `translateX(${dx + dir * innerWidth}px)`;
+    }, { passive: false });
+    function endDrag(e) {
+      if (!drag) return;
+      const { dx, dir, peek, moved, speed, lastT } = drag;
+      drag = null;
+      if (!moved) return;
+      const flick = e.timeStamp - lastT < 100 && speed * dir < -0.4 && Math.abs(dx) > 20;
+      viewerImg.style.transform = '';
+      if (e.type === 'touchend' && peek && (Math.abs(dx) > innerWidth * 0.35 || flick)) {
+        peek.remove();
+        step(dir, dx);
+        return;
+      }
+      if (reducedMotion.matches) return peek?.remove();
+      const timing = { duration: SLIDE_MS, easing: SLIDE_EASE };
+      viewerImg.animate([{ transform: `translateX(${dx}px)` }, { transform: 'translateX(0px)' }], timing);
+      if (!peek) return;
+      peek.style.transform = `translateX(${dir * innerWidth}px)`;
+      peek.animate([{ transform: `translateX(${dx + dir * innerWidth}px)` }, { transform: `translateX(${dir * innerWidth}px)` }], timing)
+        .finished.then(() => peek.remove()).catch(() => {});
+    }
+    viewer.addEventListener('touchend', endDrag);
+    viewer.addEventListener('touchcancel', endDrag);
+
     let x = 0, y = 0, axis = null, snapped = false;
     addEventListener('touchstart', (e) => {
       if (e.touches.length !== 1) return;
@@ -572,7 +634,7 @@ const works = artworks.works ?? [];
     addEventListener('touchend', (e) => {
       const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y;
       if (snapped) { snapped = false; return; }
-      if (current === viewer) return void (Math.abs(dx) > 50 && step(-Math.sign(dx)));
+      if (current === viewer) return; // handled by the viewer's own drag
       if (!desktop.matches) {
         if (!current && n && dx > 40 && Math.abs(dx) > Math.abs(dy)) return open($(`#work-${active % n}`));
         if (current?.classList.contains('work') && dx < -40 && Math.abs(dx) > Math.abs(dy)) return close();
