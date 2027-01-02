@@ -137,7 +137,7 @@ const works = artworks.works ?? [];
       if (slideInAnim) { slideInAnim.cancel(); slideInAnim = null; }
       if (slideOutAnim) { slideOutAnim.cancel(); slideOutAnim = null; }
       viewer.querySelectorAll('img.viewer-out').forEach((el) => el.remove());
-      viewerImg.style.visibility = '';
+      viewerImg.style.visibility = current === viewer ? 'visible' : '';
     }
 
     function finishViewerClose() {
@@ -200,6 +200,8 @@ const works = artworks.works ?? [];
       const natH = fromImg?.naturalHeight || 0;
       show(w, 0);
       open(viewer);
+      // explicit, so it never depends on inheriting from the viewer (which can stick on 'hidden')
+      viewerImg.style.visibility = 'visible';
       preloadWork(w);
 
       if (!fromRect || !fromRect.width || reducedMotion.matches) return;
@@ -351,7 +353,7 @@ const works = artworks.works ?? [];
         outImg.className = 'viewer-out';
         outImg.setAttribute('aria-hidden', 'true');
         outImg.draggable = false;
-        outImg.style.visibility = '';
+        outImg.style.visibility = 'visible';
         outImg.style.transform = outStartT;
         viewer.insertBefore(outImg, viewerImg);
       } else {
@@ -366,7 +368,7 @@ const works = artworks.works ?? [];
 
       const runSlide = () => {
         if (token !== slideToken || current !== viewer) return;
-        viewerImg.style.visibility = '';
+        viewerImg.style.visibility = 'visible';
         const outW = outImg ? getViewerBaseRect(outImg).width : 0;
         const inW = getViewerBaseRect(viewerImg).width;
         const dist = Math.round(innerWidth * 0.5 + Math.max(outW, inW) * 0.5 + 32);
