@@ -12,7 +12,7 @@ const works = artworks.works ?? [];
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Elms+Sans:wght@100..900&display=swap" rel="stylesheet" />
 </head>
-<body>
+<body class="intro">
   <header>
     <h1>{site.name}</h1>
     <button class="icon" aria-label="About me"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M9.16671 9.16667H1.66671V10.8333H9.16671V18.3333H10.8334V10.8333H18.3334L18.3334 9.16667H10.8334V1.66667H9.16671V9.16667Z" /></svg></button>
@@ -56,6 +56,10 @@ const works = artworks.works ?? [];
     const name = h1.textContent;
     const desktop = matchMedia('(min-width: 768px), (orientation: landscape) and (max-height: 500px)');
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    // ignore input while the intro is playing
+    ['keydown', 'wheel', 'touchstart', 'touchmove', 'touchend'].forEach((type) =>
+      addEventListener(type, (e) => { if (document.body.classList.contains('intro')) e.stopImmediatePropagation(); }, { capture: true })
+    );
     const originals = [...main.querySelectorAll('figure')], n = originals.length;
     const wrap = (i, m) => ((i % m) + m) % m;
     const copy = (f, cls) => { const c = f.cloneNode(true); c.classList.add(cls); c.removeAttribute('data-d'); main.append(c); return c; };
@@ -79,7 +83,7 @@ const works = artworks.works ?? [];
 
     // Viewer open/close and piece-slide animation state
     const VIEWER_MS = 450;
-    const SLIDE_MS = 420;
+    const SLIDE_MS = VIEWER_MS;
     const VIEWER_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
     const SLIDE_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
     let viewerAnim = null, thumbAnim = null;
@@ -579,7 +583,39 @@ const works = artworks.works ?? [];
 
     // position everything before showing it, so nothing animates on load
     place(0);
-    requestAnimationFrame(() => requestAnimationFrame(() => main.classList.add('ready')));
+
+    // Intro: wait for the first three images, grow the centre one,
+    // send its neighbours out from behind it, then fade in everything else
+    async function intro() {
+      const done = () => { document.body.classList.remove('intro'); document.body.inert = false; };
+      const at = (pos) => ring.find((f) => f.dataset.pos === String(pos));
+      const centre = at(0), sides = [at(-1), at(1)].filter(Boolean);
+      document.body.inert = true;
+      const images = [centre, ...sides].filter(Boolean).map((f) => f.querySelector('img').decode().catch(() => {}));
+      await Promise.race([Promise.all(images), new Promise((r) => setTimeout(r, 5000))]);
+      main.classList.add('ready');
+      if (!centre || reducedMotion.matches) return done();
+
+      const timing = { duration: 700, easing: VIEWER_EASE, fill: 'backwards' };
+      const { left, top } = getComputedStyle(centre);
+      centre.style.zIndex = 2;
+      const moves = [
+        centre.querySelector('.art').animate([{ transform: 'scale(0)' }, { transform: 'scale(1)' }], timing),
+        ...sides.map((f) =>
+          f.animate(
+            [{ left, top, opacity: 0 }, { opacity: 1, offset: 0.2 }, {}],
+            { ...timing, delay: 550 }
+          )
+        ),
+      ];
+      const rest = [$('header'), $('#caption'), upBtn];
+      const fades = rest.map((el) => el.animate([{ opacity: 0 }, { opacity: 1 }], { ...timing, delay: 550 }));
+      document.body.classList.remove('intro');
+      await Promise.all([...moves, ...fades].map((a) => a.finished.catch(() => {})));
+      centre.style.zIndex = '';
+      done();
+    }
+    intro();
   </script>
 </body>
 </html>
